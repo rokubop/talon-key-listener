@@ -38,7 +38,16 @@ KEY_ALIASES = {
     "alt_r": "alt",
 }
 
-MOUSE_BUTTON_NAMES = {"mouse_left", "mouse_right", "mouse_middle"}
+MOUSE_BUTTON_NAMES = {"mouse_left", "mouse_right", "mouse_middle", "mouse_back", "mouse_forward"}
+
+# Side buttons by pynput backend: x1/x2 on Windows, button8/button9 on Linux.
+# macOS has no member for them and reports them as Button.middle.
+_SIDE_BUTTONS = (
+    ("x1", "mouse_back"),
+    ("x2", "mouse_forward"),
+    ("button8", "mouse_back"),
+    ("button9", "mouse_forward"),
+)
 
 
 def _normalize(name: str) -> str:
@@ -62,6 +71,10 @@ def _button_to_str(button) -> str | None:
         mouse.Button.right: "mouse_right",
         mouse.Button.middle: "mouse_middle",
     }
+    for attr, name in _SIDE_BUTTONS:
+        member = getattr(mouse.Button, attr, None)
+        if member is not None:
+            mapping[member] = name
     return mapping.get(button)
 
 

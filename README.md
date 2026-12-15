@@ -125,7 +125,9 @@ Use `-` to combine keys into combos (same as Talon's `key()` action). `+` is als
 
 **Aliases:** `super`/`win` maps to `cmd`, `control` to `ctrl`, `escape` to `esc`, `return` to `enter`. Left/right variants (`ctrl_l`, `ctrl_r`) normalize to their base (`ctrl`).
 
-**Mouse buttons:** `mouse_left`, `mouse_right`, `mouse_middle`
+**Mouse buttons:** `mouse_left`, `mouse_right`, `mouse_middle`, `mouse_back`, `mouse_forward`
+
+On macOS, pynput reports the side buttons as `mouse_middle`, so `mouse_back` and `mouse_forward` never fire there.
 
 <details>
 <summary>All supported keys</summary>
@@ -146,7 +148,7 @@ Use `-` to combine keys into combos (same as Talon's `key()` action). `+` is als
 
 **Media:** `media_play_pause`, `media_volume_up`, `media_volume_down`, `media_volume_mute`, `media_next`, `media_previous`
 
-**Mouse:** `mouse_left`, `mouse_right`, `mouse_middle`
+**Mouse:** `mouse_left`, `mouse_right`, `mouse_middle`, `mouse_back`, `mouse_forward`
 
 </details>
 
