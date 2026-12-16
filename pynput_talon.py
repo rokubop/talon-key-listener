@@ -1,4 +1,5 @@
 import time
+import traceback
 from typing import Any, Union
 from talon import Module
 
@@ -162,10 +163,20 @@ def _check_sequences(key_str: str):
                 seq["current_step"] = 0
                 seq["last_step_time"] = 0
                 if seq["on_press"]:
-                    seq["on_press"]()
+                    _call(seq["on_press"], key_str)
             else:
                 seq["current_step"] = step_idx + 1
                 seq["last_step_time"] = now
+
+
+def _call(fn, key_str: str):
+    """A registered callback. Its error is printed, never raised: pynput stops
+    its listener on an exception, and with it every other registered key."""
+    try:
+        fn()
+    except Exception:
+        print(f"talon-pynput: {key_str} callback raised")
+        traceback.print_exc()
 
 
 def _fire_press(key_str: str):
@@ -178,7 +189,7 @@ def _fire_press(key_str: str):
     if key_str in _key_registry and _key_registry[key_str]:
         on_press, _ = _key_registry[key_str][-1]
         if on_press:
-            on_press()
+            _call(on_press, key_str)
 
     for combo_keys, stack in _combo_registry.items():
         if not stack:
@@ -188,7 +199,7 @@ def _fire_press(key_str: str):
             if all(_hold_state.get(k, False) for k in combo_keys):
                 data["fired"] = True
                 if data["on_press"]:
-                    data["on_press"]()
+                    _call(data["on_press"], key_str)
 
     if _sequence_registry:
         _check_sequences(key_str)
@@ -202,36 +213,51 @@ def _fire_release(key_str: str):
         if key_str in combo_keys and data["fired"]:
             data["fired"] = False
             if data["on_release"]:
-                data["on_release"]()
+                _call(data["on_release"], key_str)
 
     _hold_state[key_str] = False
 
     if key_str in _key_registry and _key_registry[key_str]:
         _, on_release = _key_registry[key_str][-1]
         if on_release:
-            on_release()
+            _call(on_release, key_str)
+
+
+def _listener_error():
+    """Printed, never raised: pynput stops its listener on an exception."""
+    print("talon-pynput: listener callback raised")
+    traceback.print_exc()
 
 
 def _on_kb_press(key):
-    key_str = _key_from_pynput(key)
-    if key_str is not None:
-        _fire_press(key_str)
+    try:
+        key_str = _key_from_pynput(key)
+        if key_str is not None:
+            _fire_press(key_str)
+    except Exception:
+        _listener_error()
 
 
 def _on_kb_release(key):
-    key_str = _key_from_pynput(key)
-    if key_str is not None:
-        _fire_release(key_str)
+    try:
+        key_str = _key_from_pynput(key)
+        if key_str is not None:
+            _fire_release(key_str)
+    except Exception:
+        _listener_error()
 
 
 def _on_mouse_click(x, y, button, pressed):
-    key_str = _button_to_str(button)
-    if key_str is None:
-        return
-    if pressed:
-        _fire_press(key_str)
-    else:
-        _fire_release(key_str)
+    try:
+        key_str = _button_to_str(button)
+        if key_str is None:
+            return
+        if pressed:
+            _fire_press(key_str)
+        else:
+            _fire_release(key_str)
+    except Exception:
+        _listener_error()
 
 
 def _start_kb():
