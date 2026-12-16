@@ -123,20 +123,27 @@ def on_mode_disabled():
 
 Use `-` to combine keys into combos (same as Talon's `key()` action). `+` is also accepted. Use spaces for sequences: `"j j"` means tap j twice within 300ms.
 
-**Aliases:** `super`/`win` maps to `cmd`, `control` to `ctrl`, `escape` to `esc`, `return` to `enter`. Left/right variants (`ctrl_l`, `ctrl_r`) normalize to their base (`ctrl`).
+**Aliases:** `super`/`win` maps to `cmd`, `control` to `ctrl`, `escape` to `esc`, `return` to `enter`, `alt_gr` to `alt_r`. Talon's `minus`, `plus`, `pageup`, `pagedown`, `printscr`, `play_pause`, `volup`, `voldown`, `mute` work too.
+
+**Sides:** `ctrl` matches either side, `ctrl_l`/`ctrl_r` one side. Same for `shift`, `alt`, `cmd`.
 
 **Mouse buttons:** `mouse_left`, `mouse_right`, `mouse_middle`, `mouse_back`, `mouse_forward`
 
-On macOS, pynput reports the side buttons as `mouse_middle`, so `mouse_back` and `mouse_forward` never fire there.
+**Platform limits:**
+- Windows: shift+numpad with NumLock on releases `shift` before the key (Windows fakes it)
+- macOS: no `f21`-`f24`. Media keys other than pynput's seven don't fire
+- Linux: `f13`-`f24` by keycode assume evdev, the default
 
 <details>
 <summary>All supported keys</summary>
 
-**Characters:** Any single character - `a`, `b`, `*`, `-`, `0`, `1`, etc.
+**Characters:** The key's unshifted character on your layout - `a`, `b`, `0`, `1`, `[`, etc. Modifiers don't change it: register `shift-1`, not `!`. `-` and `+` are `minus` and `plus`.
 
-**Function keys:** `f1`-`f24`
+**Function keys:** `f1`-`f24`, up to `f35` on Linux
 
-**Modifiers:** `shift`, `ctrl`, `alt`, `cmd` (`super`/`win`), `alt_gr`
+**Modifiers:** `shift`, `ctrl`, `alt`, `cmd` (`super`/`win`), `shift_l`, `shift_r`, `ctrl_l`, `ctrl_r`, `alt_l`, `alt_r` (`alt_gr`), `cmd_l`, `cmd_r`
+
+**Keypad:** `keypad_0`-`keypad_9`, `keypad_plus`, `keypad_minus`, `keypad_multiply`, `keypad_divide`, `keypad_decimal`, `keypad_enter`, `keypad_equals`, `keypad_clear`, `keypad_separator`. NumLock doesn't change them.
 
 **Navigation:** `up`, `down`, `left`, `right`, `home`, `end`, `page_up`, `page_down`
 
@@ -146,9 +153,13 @@ On macOS, pynput reports the side buttons as `mouse_middle`, so `mouse_back` and
 
 **System:** `pause`, `print_screen`, `menu`
 
-**Media:** `media_play_pause`, `media_volume_up`, `media_volume_down`, `media_volume_mute`, `media_next`, `media_previous`
+**Media:** `media_play_pause`, `media_volume_up`, `media_volume_down`, `media_volume_mute`, `media_next`, `media_previous`, `media_stop` (Windows, Linux), `media_pause` (Linux), `media_eject` (macOS, Linux)
 
-**Mouse:** `mouse_left`, `mouse_right`, `mouse_middle`, `mouse_back`, `mouse_forward`
+**Browser and launch (Windows, Linux):** `browser_back`, `browser_forward`, `browser_refresh`, `browser_stop`, `browser_search`, `browser_favorites`, `browser_home`, `launch_mail`, `launch_media`, `launch_app1`, `launch_app2`, `sleep`
+
+**Anything else:** `vk_<n>`, the OS key code (Windows virtual-key, macOS keycode, X11 keycode). Not portable.
+
+**Mouse:** `mouse_left`, `mouse_right`, `mouse_middle`, `mouse_back`, `mouse_forward`, `mouse_button10`-`mouse_button30` (Linux, macOS)
 
 </details>
 
