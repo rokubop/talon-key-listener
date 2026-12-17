@@ -17,6 +17,7 @@
   },
   "contributes": {
     "actions": [
+      "user.pynput_backend",
       "user.pynput_is_active",
       "user.pynput_is_held",
       "user.pynput_register",

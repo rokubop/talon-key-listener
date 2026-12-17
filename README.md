@@ -11,7 +11,7 @@ pynput key listener for Talon. Register any key, combo, or sequence to trigger c
 
 ### Dependencies
 
-- [**pynput**](https://pypi.org/project/pynput/) (Python package)
+- [**pynput**](https://pypi.org/project/pynput/) (Python package), Windows and Linux only. See [macOS](#macos).
 
 ### 1. Install Python Packages
 
@@ -21,9 +21,16 @@ Install using Talon's bundled pip:
 # Windows
 ~/AppData/Roaming/talon/venv/[VERSION]/Scripts/pip.bat install pynput
 
-# Linux/Mac
+# Linux
 ~/.talon/bin/pip install pynput
 ```
+
+### macOS
+
+Nothing to install. pynput can't load inside Talon on macOS (Talon's hardened runtime blocks pip native modules like pyobjc), so this uses Talon's own key tap instead, listen-only.
+
+- Pedals and other devices have to send keys macOS has: F13-F20, not F21-F24
+- If keys don't register, check Talon has Accessibility and Input Monitoring in System Settings > Privacy & Security
 
 ### 2. Clone Repositories
 
@@ -86,6 +93,7 @@ user.pynput_unregister      Remove all registrations for key(s)
 user.pynput_unregister_last Remove most recent registration (restores previous)
 user.pynput_is_held         Check if a key or combo is held down
 user.pynput_is_active       Check if any listener is running
+user.pynput_backend         {"ready", "backend": "pynput" | "talon_tap" | "", "why"}
 user.pynput_tests           Run tests in Talon REPL
 ```
 

@@ -1,15 +1,26 @@
+import queue
+import sys
+import threading
 import time
 import traceback
 from typing import Any, Union
 from talon import Module
 
-try:
-    from pynput import keyboard, mouse
-except ImportError:
+tap = None
+if sys.platform == "darwin":
+    # Talon's hardened runtime won't load pyobjc's native module, so pynput
+    # can't run inside Talon on macOS. Listen on Talon's own event tap instead.
+    from talon import tap
     keyboard = None
     mouse = None
-    print("ERROR: talon-pynput requires pynput. See installation instructions:")
-    print("       https://github.com/rokubop/talon-pynput#install-pynput")
+else:
+    try:
+        from pynput import keyboard, mouse
+    except ImportError:
+        keyboard = None
+        mouse = None
+        print("ERROR: talon-pynput requires pynput. See installation instructions:")
+        print("       https://github.com/rokubop/talon-pynput#install-pynput")
 
 mod = Module()
 
@@ -260,8 +271,130 @@ def _on_mouse_click(x, y, button, pressed):
         _listener_error()
 
 
+# macOS: Talon's tap, listen-only (never tap.HOOK). Its callbacks run on
+# Talon's cron thread, so they only queue the event for our own thread.
+
+# Hardware key codes, independent of keyboard layout
+_TAP_CODES = {105: "f13", 107: "f14", 113: "f15", 106: "f16", 64: "f17", 79: "f18", 80: "f19", 90: "f20"}
+
+# Talon's key names where pynput's differ
+_TAP_NAMES = {
+    " ": "space",
+    "bksp": "backspace",
+    "\x7f": "delete",
+    "pgup": "page_up",
+    "pgdown": "page_down",
+    "capslock": "caps_lock",
+    "rctrl": "ctrl",
+    "rshift": "shift",
+    "ralt": "alt",
+    "rcmd": "cmd",
+}
+
+_TAP_BUTTONS = {0: "mouse_left", 1: "mouse_right", 2: "mouse_middle"}
+
+_tap_flags = 0
+_tap_queue = None
+
+
+def _tap_key_name(code: int) -> str | None:
+    name = _TAP_CODES.get(code)
+    if name is None:
+        try:
+            from talon.mac import ctrl as mac_ctrl
+            name = mac_ctrl.codetokey(code)
+        except Exception:
+            return None
+    if not name:
+        return None
+    name = _TAP_NAMES.get(name, name)
+    return _normalize(name) if len(name) > 1 else name.lower()
+
+
+def _tap_key_event(e):
+    """(key_str, down) for a tap.KEY event, or None to skip it."""
+    if e.repeat:
+        return None
+    key_str = _tap_key_name(e.code)
+    if key_str is None:
+        return None
+    if e.down or e.up:
+        return key_str, bool(e.down)
+    # Modifiers arrive as flag changes, neither down nor up
+    mod_flags = {"ctrl": tap.CTRL, "alt": tap.ALT, "shift": tap.SHIFT, "cmd": tap.CMD}
+    if key_str not in mod_flags:
+        return None
+    return key_str, bool(e.flags & mod_flags[key_str])
+
+
+def _tap_click_event(e):
+    """(key_str, down) for a tap.MCLICK event, or None to skip it."""
+    key_str = _TAP_BUTTONS.get(getattr(e, "button", None))
+    if key_str is None or not (e.down or e.up):
+        return None
+    return key_str, bool(e.down)
+
+
+def _on_tap_key(e):
+    try:
+        event = _tap_key_event(e)
+        if event is not None and _tap_queue is not None:
+            _tap_queue.put(event)
+    except Exception:
+        _listener_error()
+
+
+def _on_tap_click(e):
+    try:
+        event = _tap_click_event(e)
+        if event is not None and _tap_queue is not None:
+            _tap_queue.put(event)
+    except Exception:
+        _listener_error()
+
+
+def _tap_worker(events):
+    while True:
+        event = events.get()
+        if event is None:
+            return
+        key_str, down = event
+        try:
+            if down:
+                _fire_press(key_str)
+            else:
+                _fire_release(key_str)
+        except Exception:
+            _listener_error()
+
+
+def _tap_start(flag, callback):
+    global _tap_flags, _tap_queue
+    if _tap_flags & flag:
+        return
+    if _tap_queue is None:
+        _tap_queue = queue.SimpleQueue()
+        threading.Thread(target=_tap_worker, args=(_tap_queue,), name="talon-pynput", daemon=True).start()
+    tap.register(flag, callback)
+    _tap_flags |= flag
+
+
+def _tap_stop(flag, callback):
+    global _tap_flags, _tap_queue
+    if not _tap_flags & flag:
+        return
+    tap.unregister(flag, callback)
+    _tap_flags &= ~flag
+    if not _tap_flags and _tap_queue is not None:
+        _tap_queue.put(None)
+        _tap_queue = None
+
+
 def _start_kb():
     global _kb_listener
+    if tap is not None:
+        _tap_start(tap.KEY, _on_tap_key)
+        return
     if _kb_listener is None and keyboard is not None:
         _kb_listener = keyboard.Listener(
             on_press=_on_kb_press,
@@ -274,6 +407,9 @@ def _start_kb():
 
 def _start_mouse():
     global _mouse_listener
+    if tap is not None:
+        _tap_start(tap.MCLICK, _on_tap_click)
+        return
     if _mouse_listener is None and mouse is not None:
         _mouse_listener = mouse.Listener(
             on_click=_on_mouse_click,
@@ -285,6 +421,14 @@ def _start_mouse():
 
 def _stop_if_empty():
     global _kb_listener, _mouse_listener
+
+    if tap is not None:
+        if not _any_kb_registered() and _tap_flags & tap.KEY:
+            _tap_stop(tap.KEY, _on_tap_key)
+            _hold_state.clear()
+        if not _any_mouse_registered() and _tap_flags & tap.MCLICK:
+            _tap_stop(tap.MCLICK, _on_tap_click)
+        return
 
     if not _any_kb_registered() and _kb_listener is not None:
         _kb_listener.stop()
@@ -392,7 +536,7 @@ class Actions:
         Sequence:  pynput_register("j j", press_fn)
         Multiple:  pynput_register({"f22": (press_fn, release_fn), "f23": (press_fn,)})
         """
-        if keyboard is None:
+        if keyboard is None and tap is None:
             print("ERROR: talon-pynput requires pynput.")
             return
         if isinstance(key, dict):
@@ -443,4 +587,13 @@ class Actions:
 
     def pynput_is_active() -> bool:
         """Check if any pynput listener is running."""
-        return _kb_listener is not None or _mouse_listener is not None
+        return _kb_listener is not None or _mouse_listener is not None or bool(_tap_flags)
+
+    def pynput_backend() -> dict:
+        """What listens for keys: {"ready": bool, "backend": "pynput" | "talon_tap" | "", "why": str}.
+        macOS uses Talon's own key tap, since pynput can't load inside Talon there."""
+        if tap is not None:
+            return {"ready": True, "backend": "talon_tap", "why": ""}
+        if keyboard is not None:
+            return {"ready": True, "backend": "pynput", "why": ""}
+        return {"ready": False, "backend": "", "why": "pynput is not installed"}

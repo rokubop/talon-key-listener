@@ -7,6 +7,9 @@ from .pynput_talon import (
     _key_registry,
     _combo_registry,
     _sequence_registry,
+    _tap_click_event,
+    _tap_key_event,
+    tap,
 )
 
 mod = Module()
@@ -245,6 +248,42 @@ def _test_unregister_last_list():
     actions.user.pynput_unregister(["a", "b"])
 
 
+class _FakeTapEvent:
+    def __init__(self, code=0, down=False, up=False, repeat=False, flags=0, button=None):
+        self.code = code
+        self.down = down
+        self.up = up
+        self.repeat = repeat
+        self.flags = flags
+        self.button = button
+
+
+def _test_tap_key_events():
+    """macOS: Talon tap events map to pynput key names."""
+    if tap is None:
+        return
+    assert _tap_key_event(_FakeTapEvent(105, down=True)) == ("f13", True)
+    assert _tap_key_event(_FakeTapEvent(90, up=True)) == ("f20", False)
+    assert _tap_key_event(_FakeTapEvent(105, down=True, repeat=True)) is None
+    assert _tap_key_event(_FakeTapEvent(49, down=True)) == ("space", True)
+    assert _tap_key_event(_FakeTapEvent(0, down=True)) == ("a", True)
+    # Modifiers come as flag changes
+    assert _tap_key_event(_FakeTapEvent(56, flags=tap.SHIFT)) == ("shift", True)
+    assert _tap_key_event(_FakeTapEvent(56)) == ("shift", False)
+    assert _tap_key_event(_FakeTapEvent(62, flags=tap.CTRL)) == ("ctrl", True)
+    assert _tap_key_event(_FakeTapEvent(0)) is None
+
+
+def _test_tap_click_events():
+    """macOS: Talon tap clicks map to mouse button names."""
+    if tap is None:
+        return
+    assert _tap_click_event(_FakeTapEvent(down=True, button=0)) == ("mouse_left", True)
+    assert _tap_click_event(_FakeTapEvent(up=True, button=1)) == ("mouse_right", False)
+    assert _tap_click_event(_FakeTapEvent(down=True, button=2)) == ("mouse_middle", True)
+    assert _tap_click_event(_FakeTapEvent(down=True, button=3)) is None
+
+
 @mod.action_class
 class Actions:
     def pynput_tests():
@@ -270,6 +309,8 @@ class Actions:
             ("unregister clears stack", _test_unregister_clears_stack),
             ("stack combo", _test_stack_combo),
             ("unregister_last list", _test_unregister_last_list),
+            ("macOS tap key events", _test_tap_key_events),
+            ("macOS tap click events", _test_tap_click_events),
         ]
 
         passed = 0
