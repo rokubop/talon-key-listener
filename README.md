@@ -23,7 +23,7 @@ git clone https://github.com/rokubop/talon-key-listener
 
 ### Windows & Linux
 
-Also install [pynput](https://pypi.org/project/pynput/) with Talon's pip:
+Requires [pynput](https://pypi.org/project/pynput/). Install it with Talon's pip:
 
 ```sh
 # Windows
