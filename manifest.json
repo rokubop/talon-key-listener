@@ -1,7 +1,7 @@
 {
   "name": "talon-key-listener",
   "title": "Key Listener",
-  "description": "Key listener for Talon. Hold a key or pedal while you talk, voice commands won't break the hold.",
+  "description": "Key listener for Talon. Register any key, combo, or sequence to trigger callbacks on a separate thread, so voice commands won't interrupt your input.",
   "version": "0.3.0",
   "status": "preview",
   "namespace": "user.key_listener",

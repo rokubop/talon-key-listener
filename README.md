@@ -5,13 +5,7 @@
 
 ![Preview](preview.svg)
 
-Hold a key or pedal while you talk. Voice commands won't break the hold.
-
-Register any key, combo, sequence or mouse button, and get press and release callbacks on the listener's own thread.
-
-```py
-actions.user.key_listener_register("f13", on_press, on_release)
-```
+Key listener for Talon. Register any key, combo, or sequence to trigger callbacks on a separate thread, so voice commands won't interrupt your input.
 
 ## Installation
 
