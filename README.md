@@ -37,7 +37,6 @@ Also install [pynput](https://pypi.org/project/pynput/) with Talon's pip:
 
 No other dependencies. Uses `talon.tap`.
 
-- Pedals have to send F13-F20. macOS has no F21-F24
 - Keys not registering? Give Talon Accessibility and Input Monitoring in System Settings > Privacy & Security
 
 ## Usage
@@ -112,7 +111,7 @@ A `key(f13):` rule in a `.talon` file works for taps. For holds, on Windows a ke
 
 **Characters:** any single character - `a`, `b`, `*`, `-`, `0`, `1`, etc.
 
-**Function keys:** `f1`-`f24`. F21-F24 Windows & Linux only
+**Function keys:** `f1`-`f24`
 
 **Modifiers:** `shift`, `ctrl`, `alt`, `cmd` (`super`/`win`), `alt_gr`
 
