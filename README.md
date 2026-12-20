@@ -111,7 +111,7 @@ A `key(f13):` rule in a `.talon` file works for taps. For holds, on Windows a ke
 
 **Characters:** any single character - `a`, `b`, `*`, `-`, `0`, `1`, etc.
 
-**Function keys:** `f1`-`f24`
+**Function keys:** `f1`-`f24`. macOS has no F21-F24
 
 **Modifiers:** `shift`, `ctrl`, `alt`, `cmd` (`super`/`win`), `alt_gr`
 
