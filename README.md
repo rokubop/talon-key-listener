@@ -21,13 +21,6 @@ cd ~/AppData/Roaming/talon/user
 git clone https://github.com/rokubop/talon-key-listener
 ```
 
-### macOS
-
-Nothing else to install. Uses Talon's own key tap.
-
-- Pedals have to send F13-F20. macOS has no F21-F24
-- Keys not registering? Give Talon Accessibility and Input Monitoring in System Settings > Privacy & Security
-
 ### Windows & Linux
 
 Also install [pynput](https://pypi.org/project/pynput/) with Talon's pip:
@@ -39,6 +32,13 @@ Also install [pynput](https://pypi.org/project/pynput/) with Talon's pip:
 # Linux
 ~/.talon/bin/pip install pynput
 ```
+
+### macOS
+
+No other dependencies. Uses `talon.tap`.
+
+- Pedals have to send F13-F20. macOS has no F21-F24
+- Keys not registering? Give Talon Accessibility and Input Monitoring in System Settings > Privacy & Security
 
 ## Usage
 
