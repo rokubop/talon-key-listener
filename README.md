@@ -100,22 +100,13 @@ When using `key(f13): ...` in a `.talon` file, taps work fine, but holds don't o
 
 `key()` also swallows the key. This only listens, so the app still gets it.
 
-## Key syntax
+## Keys
 
-**Combos:** `"ctrl-super"`, keys held together, same as Talon's `key()`. `"ctrl+super"` works too.
-
-**Sequences:** `"j j"`, keys in order within 300ms.
-
-**Aliases:** `super`/`win` are `cmd`, `control` is `ctrl`, `escape` is `esc`, `return` is `enter`. Left/right variants (`ctrl_l`, `ctrl_r`) count as their base (`ctrl`).
-
-<details>
-<summary>All supported keys</summary>
-
-**Characters:** any single character - `a`, `b`, `*`, `-`, `0`, `1`, etc.
+**Characters:** any single character: `a`, `1`, `*`, `/`
 
 **Function keys:** `f1`-`f24`. macOS has no F21-F24
 
-**Modifiers:** `shift`, `ctrl`, `alt`, `cmd` (`super`/`win`), `alt_gr`
+**Modifiers:** `shift`, `ctrl`, `alt`, `cmd`, `alt_gr`
 
 **Navigation:** `up`, `down`, `left`, `right`, `home`, `end`, `page_up`, `page_down`
 
@@ -129,7 +120,11 @@ When using `key(f13): ...` in a `.talon` file, taps work fine, but holds don't o
 
 **Mouse:** `mouse_left`, `mouse_right`, `mouse_middle`
 
-</details>
+**Combos:** `"ctrl-super"`, keys held together, same as Talon's `key()`. `"ctrl+super"` works too.
+
+**Sequences:** `"j j"`, keys in order within 300ms.
+
+**Aliases:** `super`, `win` and `windows` are `cmd`, `control` is `ctrl`, `escape` is `esc`, `return` is `enter`. Left/right variants (`ctrl_l`, `shift_r`) count as their base (`ctrl`, `shift`).
 
 ## Good to know
 
