@@ -29,7 +29,7 @@
   },
   "depends": {},
   "_generator": "talon-pack",
-  "_generatorVersion": "3.3.0",
+  "_generatorVersion": "3.3.2",
   "_generatorRequiresVersionAction": true,
   "_generatorStrictNamespace": true,
   "_generatorFrozenFields": []
