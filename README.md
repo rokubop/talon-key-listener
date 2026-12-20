@@ -102,7 +102,9 @@ When using `key(f13): ...` in a `.talon` file, taps work fine, but holds don't o
 
 ## Key syntax
 
-`-` joins keys into a combo, as in Talon's `key()`. `+` works too. Spaces make a sequence: `"j j"` is j twice within 300ms.
+**Combos:** `"ctrl-super"`, keys held together, same as Talon's `key()`. `"ctrl+super"` works too.
+
+**Sequences:** `"j j"`, keys in order within 300ms.
 
 **Aliases:** `super`/`win` are `cmd`, `control` is `ctrl`, `escape` is `esc`, `return` is `enter`. Left/right variants (`ctrl_l`, `ctrl_r`) count as their base (`ctrl`).
 
