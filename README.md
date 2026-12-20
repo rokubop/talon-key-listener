@@ -75,8 +75,27 @@ actions.user.key_listener_unregister("f13")
 actions.user.key_listener_is_held("f13")
 actions.user.key_listener_is_held("ctrl-super")  # True if both held
 actions.user.key_listener_is_active()            # any listener running
-actions.user.key_listener_backend()              # {"ready", "backend": "pynput" | "talon_tap" | "", "why"}
+actions.user.key_listener_backend()              # see Backend
 ```
+
+## Backend
+
+`key_listener_backend()` says what's listening for keys and whether it can:
+
+```py
+actions.user.key_listener_backend()
+
+# macOS
+{"ready": True, "backend": "talon_tap", "why": ""}
+
+# Windows & Linux
+{"ready": True, "backend": "pynput", "why": ""}
+
+# Windows & Linux, pynput not installed
+{"ready": False, "backend": "", "why": "pynput is not installed"}
+```
+
+Check `ready` before registering if you want to show a setup hint, like "install pynput" on a pedal settings page. On macOS `ready` doesn't check Talon's Accessibility permission.
 
 ## Example: pedals for a game
 
