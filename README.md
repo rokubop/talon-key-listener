@@ -96,7 +96,7 @@ def on_game_stop():
 
 ## Why not `key()`?
 
-A `key(f13):` rule in a `.talon` file works for taps. For holds, on Windows a key held through `key()` releases and presses again whenever a voice command presses a key ([talon#684](https://github.com/talonvoice/talon/issues/684)). This listener doesn't have that problem on any OS.
+When using `key(f13): ...` in a `.talon` file, taps work fine, but holds don't on Windows: the held key releases and presses again whenever a voice command presses a key ([talon#684](https://github.com/talonvoice/talon/issues/684)). This listener doesn't have that problem.
 
 `key()` also swallows the key. This only listens, so the app still gets it.
 
