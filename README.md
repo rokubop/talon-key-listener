@@ -1,11 +1,11 @@
 ![Version](https://img.shields.io/badge/version-0.3.0-blue)
 ![Status](https://img.shields.io/badge/status-preview-orange)
 
-# talon-pynput
+# talon-key-listener
 
 ![Preview](preview.svg)
 
-pynput key listener for Talon. Register any key, combo, or sequence to trigger callbacks on a separate thread, so voice commands won't interrupt your input.
+Key listener for Talon. Register any key, combo, or sequence to trigger callbacks on a separate thread, so voice commands won't interrupt your input. pynput on Windows and Linux, Talon's key tap on macOS.
 
 ## Installation
 
@@ -43,58 +43,58 @@ cd ~/.talon/user
 # Windows
 cd ~/AppData/Roaming/talon/user
 
-git clone https://github.com/rokubop/talon-pynput
+git clone https://github.com/rokubop/talon-key-listener
 ```
 
 ## Usage
 
 ```py
 # Single key
-actions.user.pynput_register("f22", on_press_fn, on_release_fn)
-actions.user.pynput_register("f22", on_press_fn)          # press only
-actions.user.pynput_register("f22", None, on_release_fn)  # release only
+actions.user.key_listener_register("f22", on_press_fn, on_release_fn)
+actions.user.key_listener_register("f22", on_press_fn)          # press only
+actions.user.key_listener_register("f22", None, on_release_fn)  # release only
 
 # Combo (simultaneous hold)
-actions.user.pynput_register("ctrl-super", on_press_fn)
+actions.user.key_listener_register("ctrl-super", on_press_fn)
 
 # Mouse button
-actions.user.pynput_register("mouse_left", on_press_fn, on_release_fn)
-actions.user.pynput_register("ctrl-mouse_left", on_press_fn)  # mixed
+actions.user.key_listener_register("mouse_left", on_press_fn, on_release_fn)
+actions.user.key_listener_register("ctrl-mouse_left", on_press_fn)  # mixed
 
 # Sequence (keys in order, 300ms window)
-actions.user.pynput_register("j j", on_press_fn)
-actions.user.pynput_register("ctrl-space c", on_press_fn)
+actions.user.key_listener_register("j j", on_press_fn)
+actions.user.key_listener_register("ctrl-space c", on_press_fn)
 
 # Multiple at once
-actions.user.pynput_register({
+actions.user.key_listener_register({
     "f22": (on_press_fn, on_release_fn),
     "f23": (on_press_fn,),
 })
 
 # Unregister (removes all registrations)
-actions.user.pynput_unregister("f22")
-actions.user.pynput_unregister(["f22", "f23"])
+actions.user.key_listener_unregister("f22")
+actions.user.key_listener_unregister(["f22", "f23"])
 
 # Unregister last (pops most recent, restores previous)
-actions.user.pynput_unregister_last("f22")
-actions.user.pynput_unregister_last(["f22", "f23"])
+actions.user.key_listener_unregister_last("f22")
+actions.user.key_listener_unregister_last(["f22", "f23"])
 
 # Query
-actions.user.pynput_is_held("f22")        # bool
-actions.user.pynput_is_held("ctrl-super") # True if both held
-actions.user.pynput_is_active()           # any listener running?
+actions.user.key_listener_is_held("f22")        # bool
+actions.user.key_listener_is_held("ctrl-super") # True if both held
+actions.user.key_listener_is_active()           # any listener running?
 ```
 
 ## Actions
 
 ```
-user.pynput_register        Register key(s) with callbacks
-user.pynput_unregister      Remove all registrations for key(s)
-user.pynput_unregister_last Remove most recent registration (restores previous)
-user.pynput_is_held         Check if a key or combo is held down
-user.pynput_is_active       Check if any listener is running
-user.pynput_backend         {"ready", "backend": "pynput" | "talon_tap" | "", "why"}
-user.pynput_tests           Run tests in Talon REPL
+user.key_listener_register        Register key(s) with callbacks
+user.key_listener_unregister      Remove all registrations for key(s)
+user.key_listener_unregister_last Remove most recent registration (restores previous)
+user.key_listener_is_held         Check if a key or combo is held down
+user.key_listener_is_active       Check if any listener is running
+user.key_listener_backend         {"ready", "backend": "pynput" | "talon_tap" | "", "why"}
+user.key_listener_tests           Run tests in Talon REPL
 ```
 
 ## Example: foot pedals for a game
@@ -117,14 +117,14 @@ def pedal_center_up():
     actions.user.input_map_mode_set("default")
 
 def on_mode_enabled():
-    actions.user.pynput_register({
+    actions.user.key_listener_register({
         PEDAL_LEFT:   (pedal_left_down, pedal_left_up),
         PEDAL_CENTER: (pedal_center_down, pedal_center_up),
         PEDAL_RIGHT:  (pedal_right_down, pedal_right_up),
     })
 
 def on_mode_disabled():
-    actions.user.pynput_unregister_last([PEDAL_LEFT, PEDAL_CENTER, PEDAL_RIGHT])
+    actions.user.key_listener_unregister_last([PEDAL_LEFT, PEDAL_CENTER, PEDAL_RIGHT])
 ```
 
 ## Key syntax
@@ -166,12 +166,12 @@ The `WARNING User script started a thread` message is expected. pynput needs its
 
 ### Listener lifecycle
 
-Listeners start on first `pynput_register` and stop when all registrations are removed. Daemon threads die automatically when Talon exits.
+Listeners start on first `key_listener_register` and stop when all registrations are removed. Daemon threads die automatically when Talon exits.
 
 ## Tests
 
 ```py
-actions.user.pynput_tests()
+actions.user.key_listener_tests()
 ```
 
 ## More Talon packages
